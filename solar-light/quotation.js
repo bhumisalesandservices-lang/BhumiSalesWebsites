@@ -1,0 +1,138 @@
+// Illustrative values based on the supplied June 2026 proposal: 6 kW, ₹410,000,
+// 8,760 kWh/year, 168 tonnes CO₂ and 270 equivalent trees over the sample
+// system lifetime. Replace with current approved assumptions before public use.
+const PROPOSAL_SETTINGS = Object.freeze({ sampleKw: 6, sampleCost: 410000, annualKwhPerKw: 1460, lifetimeYears: 25, lifetimeCo2TonnesPerKw: 28, equivalentTreesPerKw: 45 });
+const form = document.querySelector('#proposal-form');
+const panels = [...document.querySelectorAll('[data-panel]')];
+const stepButtons = [...document.querySelectorAll('[data-step]')];
+const basicCost = form.elements.basicCost;
+const subsidyAmount = form.elements.subsidyAmount;
+const customTypes = new Set(['Solar street lights', 'Service & maintenance']);
+let currentStep = 0;
+let furthestStep = 0;
+let costEdited = false;
+const inr = value => `₹${Math.round(value).toLocaleString('en-IN')}`;
+const number = name => Number(form.elements[name].value) || 0;
+const text = name => form.elements[name].value.trim();
+document.querySelector('#year').textContent = new Date().getFullYear();
+
+const queryType = new URLSearchParams(location.search).get('type');
+if (queryType === 'commercial') form.elements.projectClass.value = 'Commercial';
+if (queryType === 'hybrid') form.elements.projectType.value = 'Hybrid';
+if (queryType === 'streetlights') { form.elements.projectType.value = 'Solar street lights'; form.elements.projectClass.value = 'Community / public'; }
+if (queryType === 'maintenance') form.elements.projectType.value = 'Service & maintenance';
+
+function updateSampleCost() {
+  const custom = customTypes.has(form.elements.projectType.value);
+  basicCost.required = !custom;
+  if (!costEdited) basicCost.value = custom ? '' : Math.round(number('sizeKw') * PROPOSAL_SETTINGS.sampleCost / PROPOSAL_SETTINGS.sampleKw);
+  basicCost.placeholder = custom ? 'Enter confirmed cost, if known' : 'Indicative basic cost';
+}
+form.elements.sizeKw.addEventListener('input', updateSampleCost);
+form.elements.projectType.addEventListener('change', updateSampleCost);
+basicCost.addEventListener('input', () => { costEdited = true; });
+updateSampleCost();
+function updateSubsidy() {
+  const none = form.elements.subsidyType.value === 'none';
+  subsidyAmount.disabled = none;
+  subsidyAmount.required = !none;
+  if (none) subsidyAmount.value = '0';
+  else if (subsidyAmount.value === '0') subsidyAmount.value = '';
+  subsidyAmount.setCustomValidity('');
+}
+form.querySelectorAll('input[name="subsidyType"]').forEach(radio => radio.addEventListener('change', updateSubsidy));
+subsidyAmount.addEventListener('input', () => subsidyAmount.setCustomValidity(''));
+updateSubsidy();
+
+document.querySelector('.component-groups').addEventListener('click', event => {
+  const addButton = event.target.closest('[data-add-component]');
+  if (addButton) {
+    const group = addButton.closest('.component-group');
+    const row = group.querySelector('.component-row').cloneNode(true);
+    row.querySelector('[data-description]').value = '';
+    row.querySelector('[data-description]').required = true;
+    row.querySelector('[data-quantity]').value = '1';
+    const remove = document.createElement('button');
+    remove.type = 'button'; remove.className = 'remove-component'; remove.dataset.removeComponent = '';
+    remove.setAttribute('aria-label', `Remove ${group.dataset.component} row`); remove.textContent = 'Remove';
+    row.append(remove);
+    group.querySelector('.component-rows').append(row);
+    row.querySelector('[data-description]').focus();
+  }
+  const removeButton = event.target.closest('[data-remove-component]');
+  if (removeButton) removeButton.closest('.component-row').remove();
+});
+
+function validateStep(index) {
+  if (index === 1) {
+    const total = number('basicCost') + number('discomCost') + number('structureCost') + number('otherCost');
+    subsidyAmount.setCustomValidity(!subsidyAmount.disabled && number('subsidyAmount') > total ? 'Subsidy amount cannot exceed project cost.' : '');
+  }
+  for (const input of panels[index].querySelectorAll('input, select, textarea')) {
+    if (!input.checkValidity()) { input.reportValidity(); input.focus(); return false; }
+  }
+  return true;
+}
+function showStep(index) {
+  currentStep = index;
+  furthestStep = Math.max(furthestStep, index);
+  panels.forEach((panel, i) => { panel.hidden = i !== index; });
+  stepButtons.forEach((button, i) => {
+    button.classList.toggle('active', i === index);
+    button.disabled = i > furthestStep;
+    if (i === index) button.setAttribute('aria-current', 'step'); else button.removeAttribute('aria-current');
+  });
+  document.querySelector('#previous-step').hidden = index === 0;
+  document.querySelector('#next-step').hidden = index === panels.length - 1;
+  document.querySelector('#print-proposal').hidden = index !== panels.length - 1;
+  if (index === panels.length - 1) renderProposal();
+  if (index !== 0 || furthestStep > 0) document.querySelector('.proposal-shell').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
+}
+document.querySelector('#next-step').addEventListener('click', () => { if (validateStep(currentStep)) showStep(currentStep + 1); });
+document.querySelector('#previous-step').addEventListener('click', () => showStep(currentStep - 1));
+stepButtons.forEach(button => button.addEventListener('click', () => { const target = Number(button.dataset.step); if (target <= furthestStep) showStep(target); }));
+form.addEventListener('submit', event => event.preventDefault());
+document.querySelector('#print-proposal').addEventListener('click', () => window.print());
+
+function renderProposal() {
+  const kw = number('sizeKw');
+  const cost = number('basicCost');
+  const extras = number('discomCost') + number('structureCost') + number('otherCost');
+  const total = cost + extras;
+  const subsidy = form.elements.subsidyType.value === 'none' ? 0 : number('subsidyAmount');
+  const effective = Math.max(0, total - subsidy);
+  const custom = customTypes.has(form.elements.projectType.value);
+  const generation = custom ? 0 : kw * PROPOSAL_SETTINGS.annualKwhPerKw;
+  const savings = generation * number('tariff');
+  document.querySelector('#summary-name').textContent = text('customerName');
+  document.querySelector('#summary-project').textContent = `${kw} kW · ${text('projectType')} · ${text('projectClass')} · ${text('mounting')}`;
+  document.querySelector('#summary-location').textContent = text('location');
+  document.querySelector('#summary-generation').textContent = custom ? 'Site assessment needed' : `${Math.round(generation).toLocaleString('en-IN')} kWh`;
+  document.querySelector('#summary-savings').textContent = custom ? 'Site assessment needed' : inr(savings);
+  document.querySelector('#summary-payback').textContent = custom || savings <= 0 || total <= 0 ? 'Site assessment needed' : `${(total / savings).toFixed(1)} years`;
+  document.querySelector('#summary-payback-subsidy').textContent = custom || savings <= 0 || total <= 0 ? 'Site assessment needed' : `${(effective / savings).toFixed(1)} years`;
+  document.querySelector('#summary-co2').textContent = custom ? 'Site assessment needed' : `${(kw * PROPOSAL_SETTINGS.lifetimeCo2TonnesPerKw).toLocaleString('en-IN', { maximumFractionDigits: 1 })} tonnes over ${PROPOSAL_SETTINGS.lifetimeYears} years`;
+  document.querySelector('#summary-trees').textContent = custom ? 'Site assessment needed' : `${Math.round(kw * PROPOSAL_SETTINGS.equivalentTreesPerKw).toLocaleString('en-IN')} trees over ${PROPOSAL_SETTINGS.lifetimeYears} years`;
+  document.querySelector('#summary-price').textContent = total > 0 ? inr(total) : 'Custom quotation';
+  document.querySelector('#summary-effective').textContent = total > 0 ? inr(effective) : 'To be confirmed';
+  const subsidyLabel = form.elements.subsidyType.value === 'none' ? 'no subsidy' : `${form.elements.subsidyType.value} subsidy`;
+  document.querySelector('#summary-price-note').textContent = `Tax-inclusive basic cost ${inr(cost)} + other costs ${inr(extras)} − selected ${subsidyLabel} ${inr(subsidy)}. Subsidy eligibility requires confirmation.`;
+  const componentBox = document.querySelector('#summary-components');
+  componentBox.replaceChildren();
+  const entries = [];
+  document.querySelectorAll('.component-group').forEach(group => {
+    group.querySelectorAll('.component-row').forEach(row => {
+      const description = row.querySelector('[data-description]').value.trim();
+      if (!description) return;
+      const quantity = Number(row.querySelector('[data-quantity]').value) || 1;
+      entries.push([group.dataset.component, `${description} · Qty ${quantity}`]);
+    });
+  });
+  if (entries.length) {
+    const heading = document.createElement('h3'); heading.textContent = 'Planned components'; componentBox.append(heading);
+    const list = document.createElement('dl');
+    entries.forEach(([label,value]) => { const dt=document.createElement('dt'); dt.textContent=label; const dd=document.createElement('dd'); dd.textContent=value; list.append(dt,dd); });
+    componentBox.append(list);
+  }
+}
+showStep(0);
