@@ -3,6 +3,22 @@
 // system lifetime. Replace with current approved assumptions before public use.
 const PROPOSAL_SETTINGS = Object.freeze({ sampleKw: 6, sampleCost: 410000, annualKwhPerKw: 1460, lifetimeYears: 25, lifetimeCo2TonnesPerKw: 28, equivalentTreesPerKw: 45 });
 const form = document.querySelector('#proposal-form');
+const PAYMENT_BANKS = Object.freeze({
+  hdfc: { bank: 'HDFC Bank', holder: 'BHUMI SALES AND SERVICES', account: '50200121942402', ifsc: 'HDFC0007425', branch: 'NANDANVAN', type: 'Current Account' },
+  sbi: { bank: 'State Bank of India', holder: 'BHUMI SALES AND SERVICES', account: '45355064772', ifsc: 'SBIN0005461', branch: 'CHHAPRUNAGAR (NAGPUR)', type: 'Current Account' }
+});
+function renderBankDetails() {
+  const bank = PAYMENT_BANKS[form.elements.paymentBank.value];
+  const details = document.querySelector('#bank-details');
+  details.replaceChildren();
+  [['Bank', bank.bank], ['Account holder', bank.holder], ['Account number', bank.account], ['IFSC', bank.ifsc], ['Branch', bank.branch], ['Account type', bank.type]].forEach(([label, value]) => {
+    const dt = document.createElement('dt'); dt.textContent = label;
+    const dd = document.createElement('dd'); dd.textContent = value;
+    details.append(dt, dd);
+  });
+}
+form.elements.paymentBank.addEventListener('change', renderBankDetails);
+renderBankDetails();
 const panels = [...document.querySelectorAll('[data-panel]')];
 const stepButtons = [...document.querySelectorAll('[data-step]')];
 const basicCost = form.elements.basicCost;
@@ -44,12 +60,13 @@ form.querySelectorAll('input[name="subsidyType"]').forEach(radio => radio.addEve
 subsidyAmount.addEventListener('input', () => subsidyAmount.setCustomValidity(''));
 updateSubsidy();
 
-document.querySelector('.component-groups').addEventListener('click', event => {
+form.addEventListener('click', event => {
   const addButton = event.target.closest('[data-add-component]');
   if (addButton) {
     const group = addButton.closest('.component-group');
     const row = group.querySelector('.component-row').cloneNode(true);
-    row.querySelector('[data-description]').value = '';
+    if (!row.querySelector('[data-description]').readOnly) row.querySelector('[data-description]').value = '';
+    row.querySelectorAll('[data-capacity]').forEach(input => { input.value = ''; });
     row.querySelector('[data-description]').required = true;
     row.querySelector('[data-quantity]').value = '1';
     const remove = document.createElement('button');
@@ -92,9 +109,21 @@ document.querySelector('#next-step').addEventListener('click', () => { if (valid
 document.querySelector('#previous-step').addEventListener('click', () => showStep(currentStep - 1));
 stepButtons.forEach(button => button.addEventListener('click', () => { const target = Number(button.dataset.step); if (target <= furthestStep) showStep(target); }));
 form.addEventListener('submit', event => event.preventDefault());
-document.querySelector('#print-proposal').addEventListener('click', () => window.print());
+function updateQuotationDates(now = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(now);
+  const part = type => Number(parts.find(value => value.type === type).value);
+  const issued = new Date(Date.UTC(part('year'), part('month') - 1, part('day')));
+  const validUntil = new Date(issued);
+  validUntil.setUTCDate(validUntil.getUTCDate() + 15);
+  const format = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: '2-digit', month: 'short', year: 'numeric' });
+  document.querySelector('#quotation-date').textContent = format.format(issued);
+  document.querySelector('#quotation-valid-until').textContent = format.format(validUntil);
+}
+window.addEventListener('beforeprint', updateQuotationDates.bind(null, undefined));
+document.querySelector('#print-proposal').addEventListener('click', () => { updateQuotationDates(); window.print(); });
 
 function renderProposal() {
+  updateQuotationDates();
   const kw = number('sizeKw');
   const cost = number('basicCost');
   const extras = number('discomCost') + number('structureCost') + number('otherCost');
@@ -125,7 +154,12 @@ function renderProposal() {
       const description = row.querySelector('[data-description]').value.trim();
       if (!description) return;
       const quantity = Number(row.querySelector('[data-quantity]').value) || 1;
-      entries.push([group.dataset.component, `${description} · Qty ${quantity}`]);
+      const capacity = row.querySelector('[data-capacity]');
+      const warranty = row.querySelector('[data-warranty]');
+      const details = [description, `Qty ${quantity}`];
+      if (capacity && capacity.value) details.push(`${capacity.value} ${capacity.dataset.unit}`);
+      if (warranty) details.push(`Warranty: ${warranty.value}`);
+      entries.push([group.dataset.component, details.join(' · ')]);
     });
   });
   if (entries.length) {
