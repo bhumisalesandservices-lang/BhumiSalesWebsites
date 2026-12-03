@@ -31,6 +31,7 @@
 .field-grid input:disabled{background:#edf2e7;color:#69776a}
 .field-help{color:var(--muted);font-size:.82rem;margin:1.5rem 0 0}
 .component-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.additional-components{margin-top:1rem}
 .component-group{border:1px solid var(--line);border-radius:1rem;padding:1.1rem;min-width:0}
 .component-heading{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:.9rem}
 .component-heading h3{font-size:1.1rem;margin:0}
@@ -51,6 +52,16 @@
 .proposal-actions button{cursor:pointer}
 .button-outline{border-color:var(--line);background:#fff}
 .proposal-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+.quotation-letterhead{display:flex;justify-content:space-between;gap:1.5rem;padding-bottom:1.4rem;margin-bottom:1.5rem;border-bottom:2px solid var(--ink);break-inside:avoid}
+.quotation-identity{display:flex;align-items:center;gap:.75rem;min-width:0}
+.quotation-identity img{flex:none}
+.quotation-identity strong{font-size:1.1rem}
+.quotation-identity span{display:block;font-size:.78rem;color:var(--muted);overflow-wrap:anywhere}
+.quotation-dates{flex:none;font-size:.82rem}
+.quotation-dates p{margin:0 0 .3rem}
+.print-help{padding:.8rem 1rem;background:#f0f5e8;border-radius:.5rem;font-size:.83rem}
+@media(max-width:720px){.quotation-letterhead{flex-direction:column}.quotation-identity strong{font-size:.95rem}}
+@media print{.print-help{display:none!important}.quotation-letterhead{flex-direction:column}.quotation-dates{display:flex;flex-wrap:wrap;gap:.4rem 1.5rem}.quotation-identity img{width:48px;height:48px}}
 .proposal-summary>div{background:#f5f8f0;border-radius:.75rem;padding:1rem;display:grid;gap:.25rem;min-width:0}
 .proposal-summary span,.proposal-price>span{font-size:.75rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
 .proposal-summary strong{font-size:1rem;overflow-wrap:anywhere}
@@ -59,6 +70,14 @@
 .proposal-price>strong{font:800 clamp(1.5rem,3vw,2.1rem) Manrope,sans-serif;letter-spacing:-.05em;color:var(--lime);text-align:right}
 .proposal-price p{grid-column:1/-1;color:rgba(255,255,255,.7);font-size:.78rem;margin:.3rem 0 1rem}
 .proposal-components,.proposal-terms,.proposal-disclaimer{margin-top:1.8rem}
+.proposal-bank{margin-top:1.8rem;padding:1.5rem;background:#f0f5e8;border:1px solid var(--line);border-radius:1rem;break-inside:avoid}
+.proposal-bank h3{font-size:1.3rem}
+.bank-picker{display:block;font-weight:700;max-width:400px}
+#bank-details{display:grid;grid-template-columns:minmax(110px,1fr) 2fr;gap:.6rem 1rem;font-size:.9rem;margin:1.3rem 0 0}
+#bank-details dt{color:var(--muted)}
+#bank-details dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+@media(max-width:420px){#bank-details{grid-template-columns:1fr;gap:.2rem}#bank-details dd{margin-bottom:.6rem}}
+@media print{.bank-picker{display:none}.proposal-bank{background:white}}
 .proposal-components h3,.proposal-terms h3{font-size:1.2rem}
 .proposal-components dl{display:grid;grid-template-columns:170px 1fr;gap:.45rem;margin:0;font-size:.9rem}
 .proposal-components dt{font-weight:700}
@@ -71,6 +90,26 @@
 .proposal-contact{padding:2rem 0;color:var(--muted);font-size:.85rem}
 .proposal-contact p{margin:.3rem 0}
 .proposal-contact a{color:var(--ink);text-decoration:underline;font-weight:700}
+@page{size:A4;margin:12mm}
+@media print{
+  body{font-size:10pt;line-height:1.35;background:white}
+  .final-panel>.panel-intro{font-size:9pt;margin-bottom:10pt}
+  .final-panel h2{font-size:18pt}
+  .quotation-letterhead{gap:8pt;margin-bottom:12pt;padding-bottom:10pt}
+  .quotation-identity span{font-size:8pt}
+  .proposal-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:6pt}
+  .proposal-summary>div{padding:7pt;break-inside:avoid;page-break-inside:avoid}
+  .proposal-summary strong{font-size:10pt}
+  .proposal-price,.proposal-bank,.proposal-disclaimer,.quotation-letterhead{break-inside:avoid;page-break-inside:avoid}
+  .proposal-price{padding:12pt;margin-top:10pt}
+  .proposal-components,.proposal-terms,.proposal-bank,.proposal-disclaimer{margin-top:12pt}
+  .proposal-terms h3,.proposal-components h3{break-after:avoid;page-break-after:avoid}
+  .proposal-terms li,.proposal-components dt,.proposal-components dd{break-inside:avoid;page-break-inside:avoid}
+  .proposal-terms p,.proposal-disclaimer p{orphans:3;widows:3}
+  .proposal-components dl{display:block}
+  .proposal-components dt{margin-top:6pt;break-after:avoid}
+  .proposal-components dd{margin-left:0}
+}
 @media(max-width:720px){.proposal-header{padding-inline:1rem}.proposal-header nav{position:static;background:none;color:white;box-shadow:none;padding:0;flex-direction:row;gap:0}.proposal-header nav a:first-child{display:none}.proposal-header nav .nav-cta{margin:0;padding:.6rem .75rem;font-size:.72rem}.proposal-intro{padding:3rem 0 2rem}.proposal-steps button{padding:.8rem .3rem;font-size:.8rem}.proposal-steps span{display:block;margin-left:0}.proposal-panel{padding:1.35rem}.field-grid,.component-groups{grid-template-columns:1fr;gap:1rem}.proposal-actions{padding:1rem 1.35rem;flex-wrap:wrap}.proposal-summary{grid-template-columns:1fr}.proposal-price{display:block}.proposal-price>span,.proposal-price>strong{display:block;text-align:left}.proposal-price>strong{margin:.3rem 0 1rem}.proposal-price p{margin-bottom:1.3rem}}
 @media(max-width:420px){.proposal-header .brand{font-size:1rem}.proposal-header nav .nav-cta{font-size:.68rem}.proposal-components dl{grid-template-columns:1fr;gap:.1rem}.proposal-components dd{margin-bottom:.7rem}}
 @media print{.proposal-header,.proposal-intro,.proposal-steps,.proposal-actions,.proposal-contact,footer{display:none!important}.proposal-main{width:100%;padding:0}.proposal-shell{box-shadow:none;border:0}.proposal-panel{padding:0}.proposal-panel[data-panel="0"],.proposal-panel[data-panel="1"],.proposal-panel[data-panel="2"]{display:none!important}.proposal-panel[data-panel="3"]{display:block!important}.proposal-price{print-color-adjust:exact;-webkit-print-color-adjust:exact}.proposal-terms{break-inside:avoid}}
