@@ -67,6 +67,7 @@ form.addEventListener('click', event => {
     const row = group.querySelector('.component-row').cloneNode(true);
     if (!row.querySelector('[data-description]').readOnly) row.querySelector('[data-description]').value = '';
     row.querySelectorAll('[data-capacity]').forEach(input => { input.value = ''; });
+    row.querySelectorAll('[data-price]').forEach(input => { input.value = ''; });
     row.querySelector('[data-description]').required = true;
     row.querySelector('[data-quantity]').value = '1';
     const remove = document.createElement('button');
@@ -167,6 +168,66 @@ function renderProposal() {
     const list = document.createElement('dl');
     entries.forEach(([label,value]) => { const dt=document.createElement('dt'); dt.textContent=label; const dd=document.createElement('dd'); dd.textContent=value; list.append(dt,dd); });
     componentBox.append(list);
+  }
+
+  // Render pricing breakdown
+  const pricingBox = document.querySelector('#summary-pricing-breakdown');
+  pricingBox.replaceChildren();
+  const priceEntries = [];
+  let componentTotal = 0;
+  document.querySelectorAll('.component-group').forEach(group => {
+    group.querySelectorAll('.component-row').forEach(row => {
+      const description = row.querySelector('[data-description]').value.trim();
+      if (!description) return;
+      const priceInput = row.querySelector('[data-price]');
+      const price = priceInput ? Number(priceInput.value) || 0 : 0;
+      if (price > 0) {
+        const quantity = Number(row.querySelector('[data-quantity]').value) || 1;
+        priceEntries.push({ component: group.dataset.component, description, quantity, price });
+        componentTotal += price;
+      }
+    });
+  });
+
+  if (priceEntries.length) {
+    const heading = document.createElement('h3'); heading.textContent = 'Pricing Breakdown'; pricingBox.append(heading);
+    const table = document.createElement('table'); table.className = 'pricing-table';
+    const thead = document.createElement('thead');
+    thead.innerHTML = '<tr><th>Sr.</th><th>Component</th><th>Description</th><th>Qty</th><th class="text-right">Amount (₹)</th></tr>';
+    table.append(thead);
+    const tbody = document.createElement('tbody');
+    priceEntries.forEach((entry, i) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${i + 1}</td><td>${entry.component}</td><td>${entry.description}</td><td>${entry.quantity}</td><td class="text-right">${inr(entry.price)}</td>`;
+      tbody.append(tr);
+    });
+    table.append(tbody);
+    const tfoot = document.createElement('tfoot');
+    // Component subtotal
+    const subRow = document.createElement('tr'); subRow.className = 'subtotal-row';
+    subRow.innerHTML = `<td colspan="4">Component Subtotal</td><td class="text-right">${inr(componentTotal)}</td>`;
+    tfoot.append(subRow);
+    // Other charges
+    const discom = number('discomCost'), structure = number('structureCost'), other = number('otherCost');
+    if (discom > 0) { const r = document.createElement('tr'); r.innerHTML = `<td colspan="4">DISCOM / Net-metering charges</td><td class="text-right">${inr(discom)}</td>`; tfoot.append(r); }
+    if (structure > 0) { const r = document.createElement('tr'); r.innerHTML = `<td colspan="4">Elevated structure cost</td><td class="text-right">${inr(structure)}</td>`; tfoot.append(r); }
+    if (other > 0) { const r = document.createElement('tr'); r.innerHTML = `<td colspan="4">Other costs</td><td class="text-right">${inr(other)}</td>`; tfoot.append(r); }
+    // Grand total
+    const grandTotal = cost + discom + structure + other;
+    const totalRow = document.createElement('tr'); totalRow.className = 'grand-total-row';
+    totalRow.innerHTML = `<td colspan="4"><strong>Total Project Cost</strong></td><td class="text-right"><strong>${inr(grandTotal)}</strong></td>`;
+    tfoot.append(totalRow);
+    // Subsidy
+    if (subsidy > 0) {
+      const subsidyRow = document.createElement('tr'); subsidyRow.className = 'subsidy-row';
+      subsidyRow.innerHTML = `<td colspan="4">Less: ${form.elements.subsidyType.value} subsidy</td><td class="text-right">− ${inr(subsidy)}</td>`;
+      tfoot.append(subsidyRow);
+      const netRow = document.createElement('tr'); netRow.className = 'grand-total-row';
+      netRow.innerHTML = `<td colspan="4"><strong>Net Payable</strong></td><td class="text-right"><strong>${inr(effective)}</strong></td>`;
+      tfoot.append(netRow);
+    }
+    table.append(tfoot);
+    pricingBox.append(table);
   }
 }
 showStep(0);
