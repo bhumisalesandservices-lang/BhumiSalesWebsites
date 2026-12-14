@@ -38,7 +38,7 @@
 .component-heading button{border:0;border-radius:999px;background:#e9f5cd;color:var(--ink);padding:.45rem .7rem;font-size:.78rem;font-weight:700;cursor:pointer;white-space:nowrap}
 .component-heading button:hover{background:var(--lime)}
 .component-rows{display:grid;gap:.7rem}
-.component-row{display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:.6rem;align-items:end;background:#f7faf3;padding:.7rem;border-radius:.7rem}
+.component-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:.6rem;align-items:end;background:#f7faf3;padding:.7rem;border-radius:.7rem}
 .component-row label{font-size:.78rem;font-weight:700;min-width:0}
 .component-row input,.component-row select{margin-top:.3rem;min-height:42px}
 .component-row .remove-component{grid-column:1/-1;justify-self:end;border:0;background:none;color:#a13f2e;text-decoration:underline;font-size:.78rem;cursor:pointer}
@@ -54,14 +54,13 @@
 .proposal-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
 .quotation-letterhead{display:flex;justify-content:space-between;gap:1.5rem;padding-bottom:1.4rem;margin-bottom:1.5rem;border-bottom:2px solid var(--ink);break-inside:avoid}
 .quotation-identity{display:flex;align-items:center;gap:.75rem;min-width:0}
-.quotation-identity img{flex:none}
+.quotation-identity img{flex:none;border-radius:.5rem}
 .quotation-identity strong{font-size:1.1rem}
 .quotation-identity span{display:block;font-size:.78rem;color:var(--muted);overflow-wrap:anywhere}
 .quotation-dates{flex:none;font-size:.82rem}
 .quotation-dates p{margin:0 0 .3rem}
 .print-help{padding:.8rem 1rem;background:#f0f5e8;border-radius:.5rem;font-size:.83rem}
 @media(max-width:720px){.quotation-letterhead{flex-direction:column}.quotation-identity strong{font-size:.95rem}}
-@media print{.print-help{display:none!important}.quotation-letterhead{flex-direction:column}.quotation-dates{display:flex;flex-wrap:wrap;gap:.4rem 1.5rem}.quotation-identity img{width:48px;height:48px}}
 .proposal-summary>div{background:#f5f8f0;border-radius:.75rem;padding:1rem;display:grid;gap:.25rem;min-width:0}
 .proposal-summary span,.proposal-price>span{font-size:.75rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
 .proposal-summary strong{font-size:1rem;overflow-wrap:anywhere}
@@ -78,7 +77,19 @@
 #bank-details dd{margin:0;font-weight:600;overflow-wrap:anywhere}
 @media(max-width:420px){#bank-details{grid-template-columns:1fr;gap:.2rem}#bank-details dd{margin-bottom:.6rem}}
 @media print{.bank-picker{display:none}.proposal-bank{background:white}}
-.proposal-components h3,.proposal-terms h3{font-size:1.2rem}
+.proposal-components h3,.proposal-terms h3,.proposal-pricing-breakdown h3{font-size:1.2rem}
+.pricing-table{width:100%;border-collapse:collapse;margin-top:.8rem;font-size:.88rem}
+.pricing-table th,.pricing-table td{padding:.6rem .75rem;text-align:left;border-bottom:1px solid var(--line)}
+.pricing-table th{background:#f0f5e8;font-weight:700;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.pricing-table td:first-child,.pricing-table th:first-child{width:3rem;text-align:center}
+.pricing-table td:nth-child(4),.pricing-table th:nth-child(4){width:3.5rem;text-align:center}
+.text-right{text-align:right!important}
+.pricing-table tfoot td{border-bottom:1px solid var(--line);font-size:.88rem;padding:.5rem .75rem}
+.subtotal-row td{background:#f8faf4;font-weight:600}
+.grand-total-row td{background:var(--ink);color:var(--lime);font-size:.95rem}
+.subsidy-row td{color:#5a7c14;font-weight:500}
+.proposal-pricing-breakdown{margin-top:1.8rem;border:1px solid var(--line);border-radius:1rem;overflow:hidden}
+.proposal-pricing-breakdown h3{padding:1rem 1.2rem .5rem;margin-bottom:0}
 .proposal-components dl{display:grid;grid-template-columns:170px 1fr;gap:.45rem;margin:0;font-size:.9rem}
 .proposal-components dt{font-weight:700}
 .proposal-components dd{margin:0}
@@ -91,25 +102,77 @@
 .proposal-contact p{margin:.3rem 0}
 .proposal-contact a{color:var(--ink);text-decoration:underline;font-weight:700}
 @page{size:A4;margin:12mm}
-@media print{
-  body{font-size:10pt;line-height:1.35;background:white}
-  .final-panel>.panel-intro{font-size:9pt;margin-bottom:10pt}
-  .final-panel h2{font-size:18pt}
-  .quotation-letterhead{gap:8pt;margin-bottom:12pt;padding-bottom:10pt}
-  .quotation-identity span{font-size:8pt}
-  .proposal-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:6pt}
-  .proposal-summary>div{padding:7pt;break-inside:avoid;page-break-inside:avoid}
-  .proposal-summary strong{font-size:10pt}
-  .proposal-price,.proposal-bank,.proposal-disclaimer,.quotation-letterhead{break-inside:avoid;page-break-inside:avoid}
-  .proposal-price{padding:12pt;margin-top:10pt}
-  .proposal-components,.proposal-terms,.proposal-bank,.proposal-disclaimer{margin-top:12pt}
-  .proposal-terms h3,.proposal-components h3{break-after:avoid;page-break-after:avoid}
-  .proposal-terms li,.proposal-components dt,.proposal-components dd{break-inside:avoid;page-break-inside:avoid}
-  .proposal-terms p,.proposal-disclaimer p{orphans:3;widows:3}
-  .proposal-components dl{display:block}
-  .proposal-components dt{margin-top:6pt;break-after:avoid}
-  .proposal-components dd{margin-left:0}
-}
 @media(max-width:720px){.proposal-header{padding-inline:1rem}.proposal-header nav{position:static;background:none;color:white;box-shadow:none;padding:0;flex-direction:row;gap:0}.proposal-header nav a:first-child{display:none}.proposal-header nav .nav-cta{margin:0;padding:.6rem .75rem;font-size:.72rem}.proposal-intro{padding:3rem 0 2rem}.proposal-steps button{padding:.8rem .3rem;font-size:.8rem}.proposal-steps span{display:block;margin-left:0}.proposal-panel{padding:1.35rem}.field-grid,.component-groups{grid-template-columns:1fr;gap:1rem}.proposal-actions{padding:1rem 1.35rem;flex-wrap:wrap}.proposal-summary{grid-template-columns:1fr}.proposal-price{display:block}.proposal-price>span,.proposal-price>strong{display:block;text-align:left}.proposal-price>strong{margin:.3rem 0 1rem}.proposal-price p{margin-bottom:1.3rem}}
 @media(max-width:420px){.proposal-header .brand{font-size:1rem}.proposal-header nav .nav-cta{font-size:.68rem}.proposal-components dl{grid-template-columns:1fr;gap:.1rem}.proposal-components dd{margin-bottom:.7rem}}
-@media print{.proposal-header,.proposal-intro,.proposal-steps,.proposal-actions,.proposal-contact,footer{display:none!important}.proposal-main{width:100%;padding:0}.proposal-shell{box-shadow:none;border:0}.proposal-panel{padding:0}.proposal-panel[data-panel="0"],.proposal-panel[data-panel="1"],.proposal-panel[data-panel="2"]{display:none!important}.proposal-panel[data-panel="3"]{display:block!important}.proposal-price{print-color-adjust:exact;-webkit-print-color-adjust:exact}.proposal-terms{break-inside:avoid}}
+@media print{
+  *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  body{background:white!important;font-size:9.5pt;line-height:1.4}
+  .proposal-header,.proposal-intro,.proposal-steps,.proposal-actions,.proposal-contact,footer,.print-help{display:none!important}
+  .proposal-main{width:100%;padding:0;max-width:none}
+  .proposal-shell{box-shadow:none;border:0;border-radius:0}
+  .proposal-panel{padding:0}
+  .proposal-panel[data-panel="0"],.proposal-panel[data-panel="1"],.proposal-panel[data-panel="2"]{display:none!important}
+  .proposal-panel[data-panel="3"]{display:block!important}
+
+  /* Letterhead */
+  .quotation-letterhead{border-bottom:3px solid var(--ink);padding-bottom:12pt;margin-bottom:14pt;gap:10pt}
+  .quotation-identity img{width:60px;height:60px}
+  .quotation-identity strong{font-size:12pt}
+  .quotation-identity span{font-size:7.5pt}
+  .quotation-dates{font-size:8pt}
+
+  /* Summary cards */
+  .proposal-summary{gap:5pt}
+  .proposal-summary>div{padding:6pt 8pt;background:#f5f8f0!important;border:1px solid #dde6d0;border-radius:4pt}
+  .proposal-summary span{font-size:6.5pt}
+  .proposal-summary strong{font-size:9pt}
+
+  /* Price box */
+  .proposal-price{padding:10pt 14pt;margin-top:8pt;border-radius:6pt;background:var(--ink)!important;color:white!important}
+  .proposal-price>span{color:rgba(255,255,255,.68)!important}
+  .proposal-price>strong{color:var(--lime)!important}
+  .proposal-price p{font-size:7pt;color:rgba(255,255,255,.7)!important}
+
+  /* Components */
+  .proposal-components{margin-top:10pt}
+  .proposal-components h3{font-size:11pt;margin-bottom:4pt}
+  .proposal-components dl{font-size:8.5pt}
+  .proposal-components dt{margin-top:4pt}
+
+  /* Pricing breakdown table */
+  .proposal-pricing-breakdown{margin-top:10pt;border:1px solid #ccc;border-radius:4pt;page-break-inside:avoid;break-inside:avoid}
+  .proposal-pricing-breakdown h3{padding:6pt 8pt 3pt;font-size:11pt}
+  .pricing-table{font-size:8.5pt}
+  .pricing-table th{background:#f0f5e8!important;font-size:7pt;padding:4pt 6pt}
+  .pricing-table td{padding:4pt 6pt}
+  .subtotal-row td{background:#f8faf4!important}
+  .grand-total-row td{background:var(--ink)!important;color:var(--lime)!important}
+
+  /* Bank details */
+  .proposal-bank{padding:10pt;background:white!important;border:1px solid #ccc;margin-top:10pt}
+  .proposal-bank h3{font-size:10pt;margin-bottom:6pt}
+  #bank-details{font-size:8.5pt;gap:3pt 8pt}
+
+  /* Terms */
+  .proposal-terms{margin-top:10pt;padding-top:10pt}
+  .proposal-terms h3{font-size:10pt;margin-bottom:4pt}
+  .proposal-terms ol{font-size:8pt;padding-left:14pt}
+  .proposal-terms li{margin-bottom:3pt}
+
+  /* Disclaimer */
+  .proposal-disclaimer{margin-top:10pt;padding:8pt 10pt;border-left:3px solid #7eaf25;background:#f8faf4!important}
+  .proposal-disclaimer strong{font-size:9pt}
+  .proposal-disclaimer p{font-size:7pt}
+
+  /* Warranty in proposal */
+  .proposal-warranty{display:none}
+
+  /* Page break management */
+  .quotation-letterhead,.proposal-price,.proposal-bank,.proposal-disclaimer,.proposal-pricing-breakdown{break-inside:avoid;page-break-inside:avoid}
+  .proposal-terms h3,.proposal-components h3,.proposal-pricing-breakdown h3{break-after:avoid;page-break-after:avoid}
+  h2#final-title{font-size:15pt;margin-bottom:6pt}
+  .final-panel>.panel-intro{font-size:8pt;margin-bottom:8pt}
+
+  /* Print footer with contact */
+  .final-panel::after{content:"Bhumi Sales & Services · +91 97666 91925 · bhumisalesandservices@gmail.com · Nagpur, Maharashtra";display:block;text-align:center;font-size:7pt;color:#666;padding-top:14pt;margin-top:14pt;border-top:1px solid #ddd}
+}
