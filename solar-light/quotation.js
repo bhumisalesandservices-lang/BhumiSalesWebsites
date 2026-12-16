@@ -227,6 +227,18 @@ function renderProposal() {
   const savings = generation * number('tariff');
   document.querySelector('#summary-name').textContent = text('customerName');
   document.querySelector('#summary-project').textContent = `${kw} kW · ${text('projectType')} · ${text('projectClass')} · ${text('mounting')}`;
+
+  // Total panel capacity in PDF
+  let totalPanelW = 0;
+  const panelGroupFinal = document.querySelector('[data-component="Solar panels"]');
+  if (panelGroupFinal) {
+    panelGroupFinal.querySelectorAll('.component-row').forEach(row => {
+      const qty = Number(row.querySelector('[data-quantity]').value) || 0;
+      const cap = Number(row.querySelector('[data-capacity]')?.value) || 0;
+      totalPanelW += qty * cap;
+    });
+  }
+  document.querySelector('#summary-panel-capacity').textContent = totalPanelW > 0 ? `${totalPanelW.toLocaleString('en-IN')} W (${(totalPanelW / 1000).toFixed(2)} kW)` : 'Not specified';
   document.querySelector('#summary-location').textContent = text('location');
   document.querySelector('#summary-generation').textContent = custom ? 'Site assessment needed' : `${Math.round(generation).toLocaleString('en-IN')} kWh`;
   document.querySelector('#summary-savings').textContent = custom ? 'Site assessment needed' : inr(savings);
@@ -248,11 +260,15 @@ function renderProposal() {
       const quantity = Number(row.querySelector('[data-quantity]').value) || 1;
       const capacity = row.querySelector('[data-capacity]');
       const warranty = row.querySelector('[data-warranty]');
-      const sizeSelect = row.querySelector('[data-size-select]');
+      const qualitySelect = row.querySelector('[data-quality]');
+      const sizeChecks = row.querySelector('[data-size-checks]');
       const details = [description];
-      if (sizeSelect) {
-        const selectedOption = sizeSelect.options[sizeSelect.selectedIndex];
-        details.push(`Size: ${selectedOption.text}`);
+      if (qualitySelect) {
+        details.push(qualitySelect.value);
+      }
+      if (sizeChecks) {
+        const checked = [...sizeChecks.querySelectorAll('input[type="checkbox"]:checked')].map(cb => cb.value);
+        details.push(`Sizes: ${checked.length ? checked.join(', ') : 'None selected'}`);
       } else {
         details.push(`Qty ${quantity}`);
       }
@@ -281,9 +297,18 @@ function renderProposal() {
       const price = priceInput ? Number(priceInput.value) || 0 : 0;
       if (price > 0) {
         const quantity = Number(row.querySelector('[data-quantity]').value) || 1;
-        const sizeSelect = row.querySelector('[data-size-select]');
-        const qtyDisplay = sizeSelect ? sizeSelect.options[sizeSelect.selectedIndex].text : quantity;
-        priceEntries.push({ component: group.dataset.component, description, quantity: qtyDisplay, price });
+        const qualitySelect = row.querySelector('[data-quality]');
+        const sizeChecks = row.querySelector('[data-size-checks]');
+        let descDisplay = description;
+        if (qualitySelect) descDisplay += ` (${qualitySelect.value})`;
+        let qtyDisplay;
+        if (sizeChecks) {
+          const checked = [...sizeChecks.querySelectorAll('input[type="checkbox"]:checked')].map(cb => cb.value);
+          qtyDisplay = checked.length ? checked.join(', ') : '—';
+        } else {
+          qtyDisplay = quantity;
+        }
+        priceEntries.push({ component: group.dataset.component, description: descDisplay, quantity: qtyDisplay, price });
         componentTotal += price;
       }
     });
