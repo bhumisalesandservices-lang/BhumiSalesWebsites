@@ -84,6 +84,12 @@
 .proposal-price>span{color:rgba(255,255,255,.68)}
 .proposal-price>strong{font:800 clamp(1.5rem,3vw,2.1rem) Manrope,sans-serif;letter-spacing:-.05em;color:var(--lime);text-align:right}
 .proposal-price p{grid-column:1/-1;color:rgba(255,255,255,.7);font-size:.78rem;margin:.3rem 0 1rem}
+/* Brand badge next to proposal title */
+.proposal-title-row{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.brand-badge{display:flex;align-items:center;gap:.6rem;background:#f0f5e8;border:1px solid #d4e4b8;border-radius:.75rem;padding:.5rem .9rem}
+.brand-badge img{max-height:40px;width:auto;object-fit:contain}
+.brand-badge span{font-size:1rem;font-weight:800;color:var(--ink);letter-spacing:-.01em}
+
 .proposal-components,.proposal-terms,.proposal-disclaimer{margin-top:1.8rem}
 .proposal-bank{margin-top:1.8rem;padding:1.5rem;background:#f0f5e8;border:1px solid var(--line);border-radius:1rem;break-inside:avoid}
 .proposal-bank h3{font-size:1.3rem}
@@ -187,6 +193,10 @@
   .quotation-letterhead,.proposal-price,.proposal-bank,.proposal-disclaimer,.proposal-pricing-breakdown{break-inside:avoid;page-break-inside:avoid}
   .proposal-terms h3,.proposal-components h3,.proposal-pricing-breakdown h3{break-after:avoid;page-break-after:avoid}
   h2#final-title{font-size:15pt;margin-bottom:6pt}
+  .proposal-title-row{display:flex;align-items:center;justify-content:space-between;gap:8pt}
+  .brand-badge{padding:3pt 8pt;background:#f0f5e8!important;border:1px solid #d4e4b8;border-radius:4pt;break-inside:avoid}
+  .brand-badge img{max-height:30px;width:auto}
+  .brand-badge span{font-size:9pt;font-weight:800}
   .final-panel>.panel-intro{font-size:8pt;margin-bottom:8pt}
 
   /* Print footer with contact */
