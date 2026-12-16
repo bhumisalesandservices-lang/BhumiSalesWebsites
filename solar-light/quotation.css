@@ -42,6 +42,22 @@
 .component-row label{font-size:.78rem;font-weight:700;min-width:0}
 .component-row input,.component-row select{margin-top:.3rem;min-height:42px}
 .component-row .remove-component{grid-column:1/-1;justify-self:end;border:0;background:none;color:#a13f2e;text-decoration:underline;font-size:.78rem;cursor:pointer}
+/* Phone field with +91 prefix */
+.phone-field{display:flex;align-items:center;margin-top:.45rem;border:1px solid var(--line);border-radius:.5rem;overflow:hidden;background:#fff}
+.phone-prefix{padding:0 .6rem;font-weight:700;font-size:.95rem;color:var(--ink);background:#f0f5e8;min-height:48px;display:flex;align-items:center;border-right:1px solid var(--line);flex:none}
+.phone-field input{border:0!important;margin-top:0!important;flex:1;min-width:0}
+.phone-field input:focus{box-shadow:none;outline:2px solid #659500;outline-offset:-2px}
+.phone-error{display:block;color:#ae3e2f;font-size:.78rem;font-weight:500;margin-top:.3rem}
+
+/* Live total bar on components page */
+.live-total-bar{position:sticky;bottom:0;background:var(--ink);color:white;padding:.9rem 1.5rem;border-radius:.75rem;margin-top:1.5rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;z-index:10;box-shadow:0 -4px 16px rgba(0,0,0,.12)}
+.live-total-bar span{font-size:.85rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:rgba(255,255,255,.7)}
+.live-total-bar strong{font-size:1.3rem;color:var(--lime);font-weight:800;letter-spacing:-.02em}
+
+/* Panel total capacity badge */
+.panel-total-capacity{font-size:.82rem;font-weight:700;color:#437614;background:#e9f5cd;padding:.25rem .6rem;border-radius:999px;white-space:nowrap}
+.panel-total-capacity:empty{display:none}
+
 .proposal-warranty{margin-top:2.2rem;padding:1.5rem;background:#e9f4d4;border-radius:1rem}
 .proposal-warranty h3{font-size:1.25rem;margin-bottom:1rem}
 .proposal-warranty>div{display:flex;gap:.75rem;flex-wrap:wrap}
@@ -107,7 +123,7 @@
 @media print{
   *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
   body{background:white!important;font-size:9.5pt;line-height:1.4}
-  .proposal-header,.proposal-intro,.proposal-steps,.proposal-actions,.proposal-contact,footer,.print-help{display:none!important}
+  .proposal-header,.proposal-intro,.proposal-steps,.proposal-actions,.proposal-contact,footer,.print-help,.live-total-bar{display:none!important}
   .proposal-main{width:100%;padding:0;max-width:none}
   .proposal-shell{box-shadow:none;border:0;border-radius:0}
   .proposal-panel{padding:0}
