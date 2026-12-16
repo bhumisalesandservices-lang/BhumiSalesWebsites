@@ -60,6 +60,58 @@ form.querySelectorAll('input[name="subsidyType"]').forEach(radio => radio.addEve
 subsidyAmount.addEventListener('input', () => subsidyAmount.setCustomValidity(''));
 updateSubsidy();
 
+// --- Phone validation ---
+const phoneInput = form.elements.phone;
+const phoneError = document.querySelector('#phone-error');
+function validatePhone() {
+  const val = phoneInput.value.replace(/\s/g, '');
+  if (val && !/^[0-9]{10}$/.test(val)) {
+    phoneError.hidden = false;
+    phoneInput.setCustomValidity('Enter proper no');
+  } else {
+    phoneError.hidden = true;
+    phoneInput.setCustomValidity('');
+  }
+}
+phoneInput.addEventListener('input', validatePhone);
+
+// --- Live running total on components page ---
+function updateLiveTotal() {
+  let total = 0;
+  document.querySelectorAll('.component-group').forEach(group => {
+    group.querySelectorAll('.component-row').forEach(row => {
+      const priceInput = row.querySelector('[data-price]');
+      if (priceInput) total += Number(priceInput.value) || 0;
+    });
+  });
+  document.querySelector('#live-total-amount').textContent = inr(total);
+}
+
+// --- Panel capacity auto-calculation ---
+function updatePanelCapacity() {
+  let totalW = 0;
+  const panelGroup = document.querySelector('[data-component="Solar panels"]');
+  if (!panelGroup) return;
+  panelGroup.querySelectorAll('.component-row').forEach(row => {
+    const qty = Number(row.querySelector('[data-quantity]').value) || 0;
+    const cap = Number(row.querySelector('[data-capacity]')?.value) || 0;
+    totalW += qty * cap;
+  });
+  const display = document.querySelector('#panel-total-capacity');
+  display.textContent = totalW > 0 ? `Total: ${totalW.toLocaleString('en-IN')}W` : '';
+}
+
+// Listen for price/quantity/capacity changes on component rows
+form.addEventListener('input', event => {
+  const target = event.target;
+  if (target.closest('.component-group')) {
+    if (target.hasAttribute('data-price')) updateLiveTotal();
+    if (target.closest('[data-component="Solar panels"]') && (target.hasAttribute('data-quantity') || target.hasAttribute('data-capacity'))) {
+      updatePanelCapacity();
+    }
+  }
+});
+
 form.addEventListener('click', event => {
   const addButton = event.target.closest('[data-add-component]');
   if (addButton) {
@@ -76,9 +128,16 @@ form.addEventListener('click', event => {
     row.append(remove);
     group.querySelector('.component-rows').append(row);
     row.querySelector('[data-description]').focus();
+    updateLiveTotal();
+    if (group.dataset.component === 'Solar panels') updatePanelCapacity();
   }
   const removeButton = event.target.closest('[data-remove-component]');
-  if (removeButton) removeButton.closest('.component-row').remove();
+  if (removeButton) {
+    const group = removeButton.closest('.component-group');
+    removeButton.closest('.component-row').remove();
+    updateLiveTotal();
+    if (group && group.dataset.component === 'Solar panels') updatePanelCapacity();
+  }
 });
 
 function validateStep(index) {
