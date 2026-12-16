@@ -182,8 +182,40 @@ function updateQuotationDates(now = new Date()) {
 window.addEventListener('beforeprint', updateQuotationDates.bind(null, undefined));
 document.querySelector('#print-proposal').addEventListener('click', () => { updateQuotationDates(); window.print(); });
 
+// Brand logo mapping — add actual logo paths in assets/brands/ when available
+const BRAND_LOGOS = {
+  'Luminous': 'assets/brands/luminous.png',
+  'Waaree': 'assets/brands/waaree.png',
+  'Adani': 'assets/brands/adani.png',
+  'Premier': 'assets/brands/premier.png',
+  'Tata': 'assets/brands/tata.png',
+  'Okaya': 'assets/brands/okaya.png'
+};
+
 function renderProposal() {
   updateQuotationDates();
+
+  // Brand badge — show first selected panel brand
+  const brandBadge = document.querySelector('#brand-badge');
+  const brandImg = document.querySelector('#brand-badge-img');
+  const brandName = document.querySelector('#brand-badge-name');
+  const panelGroup = document.querySelector('[data-component="Solar panels"]');
+  const selectedBrand = panelGroup ? panelGroup.querySelector('[data-description]').value : '';
+  if (selectedBrand && BRAND_LOGOS[selectedBrand]) {
+    brandImg.src = BRAND_LOGOS[selectedBrand];
+    brandImg.alt = selectedBrand + ' logo';
+    brandImg.onerror = function() { this.hidden = true; };
+    brandImg.hidden = false;
+    brandName.textContent = selectedBrand;
+    brandBadge.hidden = false;
+  } else if (selectedBrand) {
+    brandImg.hidden = true;
+    brandName.textContent = selectedBrand;
+    brandBadge.hidden = false;
+  } else {
+    brandBadge.hidden = true;
+  }
+
   const kw = number('sizeKw');
   const cost = number('basicCost');
   const extras = number('discomCost') + number('structureCost') + number('otherCost');
@@ -216,7 +248,14 @@ function renderProposal() {
       const quantity = Number(row.querySelector('[data-quantity]').value) || 1;
       const capacity = row.querySelector('[data-capacity]');
       const warranty = row.querySelector('[data-warranty]');
-      const details = [description, `Qty ${quantity}`];
+      const sizeSelect = row.querySelector('[data-size-select]');
+      const details = [description];
+      if (sizeSelect) {
+        const selectedOption = sizeSelect.options[sizeSelect.selectedIndex];
+        details.push(`Size: ${selectedOption.text}`);
+      } else {
+        details.push(`Qty ${quantity}`);
+      }
       if (capacity && capacity.value) details.push(`${capacity.value} ${capacity.dataset.unit}`);
       if (warranty) details.push(`Warranty: ${warranty.value}`);
       entries.push([group.dataset.component, details.join(' · ')]);
@@ -242,7 +281,9 @@ function renderProposal() {
       const price = priceInput ? Number(priceInput.value) || 0 : 0;
       if (price > 0) {
         const quantity = Number(row.querySelector('[data-quantity]').value) || 1;
-        priceEntries.push({ component: group.dataset.component, description, quantity, price });
+        const sizeSelect = row.querySelector('[data-size-select]');
+        const qtyDisplay = sizeSelect ? sizeSelect.options[sizeSelect.selectedIndex].text : quantity;
+        priceEntries.push({ component: group.dataset.component, description, quantity: qtyDisplay, price });
         componentTotal += price;
       }
     });
@@ -252,7 +293,7 @@ function renderProposal() {
     const heading = document.createElement('h3'); heading.textContent = 'Pricing Breakdown'; pricingBox.append(heading);
     const table = document.createElement('table'); table.className = 'pricing-table';
     const thead = document.createElement('thead');
-    thead.innerHTML = '<tr><th>Sr.</th><th>Component</th><th>Description</th><th>Qty</th><th class="text-right">Amount (₹)</th></tr>';
+    thead.innerHTML = '<tr><th>Sr.</th><th>Component</th><th>Description</th><th>Qty / Size</th><th class="text-right">Amount (₹)</th></tr>';
     table.append(thead);
     const tbody = document.createElement('tbody');
     priceEntries.forEach((entry, i) => {
